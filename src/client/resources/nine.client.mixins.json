@@ -4,6 +4,7 @@
   "package": "lol.echolotl.nine.mixin.client",
   "compatibilityLevel": "JAVA_25",
   "client": [
+    "MenuScreensAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

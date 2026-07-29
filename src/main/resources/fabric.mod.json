@@ -13,13 +13,13 @@
   },
   "license": "MIT",
   "icon": "./icon.png",
-  "environment": "server",
+  "environment": "*",
   "entrypoints": {
-    "fabric-datagen": [
-      "lol.echolotl.nine.client.NineDataGenerator"
-    ],
     "main": [
       "lol.echolotl.nine.Nine"
+    ],
+    "client": [
+      "lol.echolotl.nine.NineClient"
     ],
     "preLaunch": [
       "lol.echolotl.nine.NinePrelaunch"

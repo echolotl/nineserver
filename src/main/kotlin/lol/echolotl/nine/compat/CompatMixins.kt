@@ -7,11 +7,11 @@ import org.spongepowered.asm.mixin.extensibility.IMixinInfo
 
 class CompatMixins : IMixinConfigPlugin {
     override fun onLoad(mixinPackage: String?) {
-        TODO("Not yet implemented")
+        return;
     }
 
     override fun getRefMapperConfig(): String? {
-        TODO("Not yet implemented")
+        return null
     }
 
     override fun shouldApplyMixin(targetClassName: String?, mixinClassName: String?): Boolean {
@@ -28,11 +28,11 @@ class CompatMixins : IMixinConfigPlugin {
         myTargets: Set<String?>?,
         otherTargets: Set<String?>?
     ) {
-        TODO("Not yet implemented")
+        return;
     }
 
     override fun getMixins(): List<String?>? {
-        TODO("Not yet implemented")
+        return null
     }
 
     override fun preApply(
@@ -41,7 +41,7 @@ class CompatMixins : IMixinConfigPlugin {
         mixinClassName: String?,
         mixinInfo: IMixinInfo?
     ) {
-        TODO("Not yet implemented")
+        return;
     }
 
     override fun postApply(
@@ -50,6 +50,6 @@ class CompatMixins : IMixinConfigPlugin {
         mixinClassName: String?,
         mixinInfo: IMixinInfo?
     ) {
-        TODO("Not yet implemented")
+        return
     }
 }
