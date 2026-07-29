@@ -2,6 +2,8 @@ package lol.echolotl.nine.client.gui.screens
 
 import lol.echolotl.nine.Nine
 import lol.echolotl.nine.client.gui.components.ColorSpriteButton
+import lol.echolotl.nine.client.gui.components.ExpandableButton
+import lol.echolotl.nine.client.gui.components.SpriteChevronButton
 import net.minecraft.client.gui.components.Button
 import net.minecraft.client.gui.components.SpriteIconButton
 import net.minecraft.client.gui.components.Tooltip
@@ -11,7 +13,6 @@ import net.minecraft.network.chat.Component
 import net.minecraft.resources.Identifier
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.inventory.AnvilMenu
-import kotlin.random.Random
 
 class TextFormattingAnvilScreen(menu: AnvilMenu, inventory: Inventory, title: Component) :
     AnvilScreen(menu, inventory, title) {
@@ -23,7 +24,21 @@ class TextFormattingAnvilScreen(menu: AnvilMenu, inventory: Inventory, title: Co
         object Strikethrough : FormatType()
         object Obfuscated : FormatType()
         data class Color(val color: Int) : FormatType()
+        data class ShadowColor(val color: Int) : FormatType()
+        data class Gradient(val colors: List<Color>, val phase: Float?) : FormatType()
+        data class Rainbow(val phase: Float) : FormatType()
+        data class Pride(val flag: String, val phase: Float) : FormatType()
     }
+
+    sealed class InsertType {
+        data class Player(val username: String) : InsertType()
+        data class Item(val itemId: String) : InsertType()
+        object Newline : InsertType()
+    }
+
+    private var colorBtnColor: Int? = null
+    private var shadowBtnColor: Int? = null
+    private var activeColorButton: ExpandableButton? = null
 
     override fun mouseClicked(event: MouseButtonEvent, doubleClick: Boolean): Boolean {
         val result = super.mouseClicked(event, doubleClick)
@@ -67,20 +82,90 @@ class TextFormattingAnvilScreen(menu: AnvilMenu, inventory: Inventory, title: Co
             Identifier.fromNamespaceAndPath(Nine.MOD_ID, "obfuscated")
         ) { _ -> formatText(FormatType.Obfuscated) }
 
+
         // Now we build the color button manually
         lateinit var color: ColorSpriteButton
+        lateinit var shadowColor: ColorSpriteButton
+        lateinit var gradient: SpriteChevronButton
+        lateinit var insert: SpriteChevronButton
+
         color = ColorSpriteButton.builder(Component.literal("Color")) { _ ->
-            val randomColor = 0xFF000000.toInt() or Random.nextInt(0x1000000)
-            color.setColor(randomColor)
-            formatText(FormatType.Color(randomColor))
-        }.size(16, 16).build()
+            if (activeColorButton == color) {
+                color.open = !color.open
+            } else {
+                shadowColor.open = false
+                gradient.open = false
+                insert.open = false
+                color.open = true
+                activeColorButton = color
+            }
+            formatText(FormatType.Color(colorBtnColor ?: 0xFFFFFF))
+        }.size(24, 16).spriteSize(12, 12).build()
+
+        color.color = colorBtnColor
         color.setTooltip(Tooltip.create(Component.literal("Color")))
+        color.showChevron = true
+
+        shadowColor = ColorSpriteButton.builder(Component.literal("Shadow Color")) { _ ->
+            if (activeColorButton == shadowColor) {
+                shadowColor.open = !shadowColor.open
+            } else {
+                color.open = false
+                gradient.open = false
+                insert.open = false
+                shadowColor.open = true
+                activeColorButton = shadowColor
+            }
+            formatText(FormatType.ShadowColor(shadowBtnColor ?: 0xFFFFFF))
+        }.size(24, 16).spriteSize(13, 13).build()
+
+        shadowColor.color = shadowBtnColor
+        shadowColor.setTooltip(Tooltip.create(Component.literal("Shadow Color")))
+        shadowColor.showChevron = true
+        shadowColor.isShadow = true
+
+        gradient = SpriteChevronButton.builder(Component.literal("Gradient")) { _ ->
+            if (activeColorButton == gradient) {
+                gradient.open = !gradient.open
+            } else {
+                color.open = false
+                shadowColor.open = false
+                insert.open = false
+                gradient.open = true
+                activeColorButton = gradient
+            }
+        }.size(24, 16).spriteSize(8, 8).sprite(Identifier.fromNamespaceAndPath(Nine.MOD_ID, "gradient"))
+            .build()
+
+        gradient.setTooltip(Tooltip.create(Component.literal("Gradient")))
+        gradient.showChevron = true
+
+        insert = SpriteChevronButton.builder(Component.literal("Insert")) { _ ->
+            if (activeColorButton == insert) {
+                insert.open = !insert.open
+            } else {
+                color.open = false
+                shadowColor.open = false
+                gradient.open = false
+                insert.open = true
+                activeColorButton = insert
+            }
+        }.size(24, 16).spriteSize(8, 8).sprite(Identifier.fromNamespaceAndPath(Nine.MOD_ID, "insert"))
+            .build()
+
+        insert.setTooltip(Tooltip.create(Component.literal("Insert")))
+        insert.showChevron = true
+
+
         bold.setPosition(this.leftPos + this.imageWidth + 4, this.topPos + 4)
         italic.setPosition(bold.x, bold.y + bold.height + 2)
         underline.setPosition(italic.x, italic.y + italic.height + 2)
         strikethrough.setPosition(underline.x, underline.y + underline.height + 2)
         obfuscated.setPosition(strikethrough.x, strikethrough.y + strikethrough.height + 2)
         color.setPosition(obfuscated.x, obfuscated.y + obfuscated.height + 2)
+        shadowColor.setPosition(color.x, color.y + color.height + 2)
+        gradient.setPosition(shadowColor.x, shadowColor.y + shadowColor.height + 2)
+        insert.setPosition(gradient.x, gradient.y + gradient.height + 2)
 
         this.addRenderableWidget(bold)
         this.addRenderableWidget(italic)
@@ -88,6 +173,9 @@ class TextFormattingAnvilScreen(menu: AnvilMenu, inventory: Inventory, title: Co
         this.addRenderableWidget(strikethrough)
         this.addRenderableWidget(obfuscated)
         this.addRenderableWidget(color)
+        this.addRenderableWidget(shadowColor)
+        this.addRenderableWidget(gradient)
+        this.addRenderableWidget(insert)
     }
 
 

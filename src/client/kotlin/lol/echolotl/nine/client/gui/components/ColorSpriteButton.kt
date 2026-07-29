@@ -7,7 +7,7 @@ import net.minecraft.network.chat.Component
 class ColorSpriteButton(
     x: Int, y: Int, width: Int, height: Int, message: Component, onPress: Button.OnPress,
     createNarration: CreateNarration
-) : Button(x, y, width, height, message, onPress, createNarration) {
+) : ExpandableButton(x, y, width, height, message, onPress, createNarration) {
     companion object {
         fun builder(message: Component, onPress: Button.OnPress): Builder {
             return Builder(message, onPress)
@@ -16,6 +16,8 @@ class ColorSpriteButton(
         class Builder(private val message: Component, private val onPress: Button.OnPress) {
             private var width: Int = 20
             private var height: Int = 20
+            private var contentWidth: Int = this.width - 3
+            private var contentHeight: Int = this.height - 3
             private var createNarration: CreateNarration = DEFAULT_NARRATION
 
             fun width(width: Int): Builder {
@@ -25,6 +27,12 @@ class ColorSpriteButton(
 
             fun height(height: Int): Builder {
                 this.height = height
+                return this
+            }
+
+            fun spriteSize(width: Int, height: Int): Builder {
+                this.contentWidth = width
+                this.contentHeight = height
                 return this
             }
 
@@ -40,31 +48,34 @@ class ColorSpriteButton(
             }
 
             fun build(): ColorSpriteButton {
-                return ColorSpriteButton(0, 0, width, height, message, onPress, createNarration)
+                return ColorSpriteButton(0, 0, width, height, message, onPress, createNarration).apply {
+                    this.contentWidth = this@Builder.contentWidth
+                    this.contentHeight = this@Builder.contentHeight
+                }
             }
         }
     }
 
     var color: Int? = null
-    override fun extractContents(
-        graphics: GuiGraphicsExtractor,
-        mouseX: Int,
-        mouseY: Int,
-        a: Float
-    ) {
-        this.extractDefaultSprite(graphics)
-        graphics.fill(
-            this.x + 3,
-            this.y + 3,
-            this.x + this.width - 3,
-            this.y + this.height - 3,
-            color ?: 0xFFFFFFFF.toInt()
-        )
+    var isShadow: Boolean = false
+
+    override fun renderContent(graphics: GuiGraphicsExtractor) {
+        if (isShadow) {
+            graphics.outline(
+                this.x + 3,
+                this.y + 3,
+                this.contentWidth - 3,
+                this.contentHeight - 3,
+                color ?: 0x99FFFFFF.toInt()
+            )
+        } else {
+            graphics.fill(
+                this.x + 4,
+                this.y + 4,
+                this.x + this.contentWidth,
+                this.y + this.contentHeight,
+                color ?: 0xFFFFFFFF.toInt()
+            )
+        }
     }
-
-    fun setColor(color: Int) {
-        this.color = color
-    }
-
-
 }
