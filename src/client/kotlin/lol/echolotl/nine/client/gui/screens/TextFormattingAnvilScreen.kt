@@ -4,6 +4,7 @@ import lol.echolotl.nine.Nine
 import lol.echolotl.nine.client.gui.components.ColorSpriteButton
 import lol.echolotl.nine.client.gui.components.ExpandableButton
 import lol.echolotl.nine.client.gui.components.SpriteChevronButton
+import lol.echolotl.nine.mixin.client.AnvilScreenAccessor
 import net.minecraft.client.gui.components.Button
 import net.minecraft.client.gui.components.SpriteIconButton
 import net.minecraft.client.gui.components.Tooltip
@@ -49,6 +50,8 @@ class TextFormattingAnvilScreen(menu: AnvilMenu, inventory: Inventory, title: Co
 
     override fun init() {
         super.init()
+        // Allow MiniMessage tags beyond vanilla's 50-char raw input cap.
+        anvilNameBox().setMaxLength(1024)
 
         fun buildButton(text: Component, sprite: Identifier, onPress: Button.OnPress): SpriteIconButton {
             // TODO: add translatable components and narration
@@ -179,10 +182,36 @@ class TextFormattingAnvilScreen(menu: AnvilMenu, inventory: Inventory, title: Co
     }
 
 
+    private fun anvilNameBox() = (this as AnvilScreenAccessor).`nine$getName`()
+
+    private fun colorHex(color: Int): String = "#%06X".format(color and 0xFFFFFF)
+
+    private fun insertTag(prefix: String, suffix: String = prefix) {
+        val editBox = anvilNameBox()
+        val selectedText = editBox.highlighted
+        if (selectedText.isEmpty()) return
+        val wrappedText = "$prefix$selectedText$suffix"
+        editBox.insertText(wrappedText)
+    }
+
     fun formatText(formatType: FormatType) {
         when (formatType) {
-            is FormatType.Color -> Unit
-            else -> Unit
+            FormatType.Bold -> insertTag("<b>", "</b>")
+            FormatType.Italic -> insertTag("<i>", "</i>")
+            FormatType.Underline -> insertTag("<u>", "</u>")
+            FormatType.Strikethrough -> insertTag("<st>", "</st>")
+            FormatType.Obfuscated -> insertTag("<obf>", "</obf>")
+            is FormatType.Color -> insertTag("<color:${colorHex(formatType.color)}>", "</color>")
+            is FormatType.ShadowColor -> insertTag("<shadow:${colorHex(formatType.color)}>", "</shadow>")
+            is FormatType.Gradient -> {
+                if (formatType.colors.isEmpty()) return
+                val gradientColors = formatType.colors.joinToString(":") { colorHex(it.color) }
+                val phaseSuffix = formatType.phase?.let { ":$it" }.orEmpty()
+                insertTag("<gradient:$gradientColors$phaseSuffix>", "</gradient>")
+            }
+
+            is FormatType.Rainbow -> insertTag("<rainbow:${formatType.phase}>", "</rainbow>")
+            is FormatType.Pride -> insertTag("<pride:${formatType.flag}:${formatType.phase}>", "</pride>")
         }
     }
 }

@@ -12,7 +12,7 @@ import java.util.Map;
 @Mixin(MenuScreens.class)
 public interface MenuScreensAccessor {
     @Accessor("SCREENS")
-    static Map<MenuType<?>, MenuScreens.ScreenConstructor<?, ?>> nine$getScreens() {
+    static Map<MenuType<?>, MenuScreens.ScreenConstructor<?, ?>> getScreens() {
         throw new AssertionError(); // The mixin is defined in the json, so this will never be triggered
     }
 }

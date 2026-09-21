@@ -10,9 +10,10 @@ import net.minecraft.world.inventory.MenuType
 class NineClient : ClientModInitializer {
 
     override fun onInitializeClient() {
-        val screens = MenuScreensAccessor.`nine$getScreens`()
-        screens[MenuType.ANVIL] = MenuScreens.ScreenConstructor<AnvilMenu, TextFormattingAnvilScreen> { menu, inv, title ->
-            TextFormattingAnvilScreen(menu, inv, title)
-        }
+        val screens = MenuScreensAccessor.getScreens()
+        screens[MenuType.ANVIL] =
+            MenuScreens.ScreenConstructor<AnvilMenu, TextFormattingAnvilScreen> { menu, inv, title ->
+                TextFormattingAnvilScreen(menu, inv, title)
+            }
     }
 }

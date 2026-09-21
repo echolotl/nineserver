@@ -9,6 +9,7 @@ import net.minecraft.network.chat.ComponentSerialization
 class MiniMessageUtil {
     companion object {
         private val mm = net.kyori.adventure.text.minimessage.MiniMessage.miniMessage()
+
         fun deserialize(input: String): net.minecraft.network.chat.Component {
             val miniMessageComponent = mm.deserialize(input)
             Nine.LOGGER.debug(miniMessageComponent.toString())

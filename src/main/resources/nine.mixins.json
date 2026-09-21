@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_25",
   "plugin": "lol.echolotl.nine.compat.CompatMixins",
   "mixins": [
+    "AnvilMenuMiniMessageMixin",
     "DefaultChatMessageMixin",
     "commands.SayCommandMixin",
     "commands.MeCommandMixin",
