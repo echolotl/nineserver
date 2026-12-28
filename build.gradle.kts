@@ -6,7 +6,7 @@ import java.util.Locale
 
 plugins {
     kotlin("jvm") version "2.4.0"
-    id("net.fabricmc.fabric-loom") version "1.17-SNAPSHOT"
+    id("net.fabricmc.fabric-loom")
     id("maven-publish")
 }
 
@@ -109,7 +109,7 @@ dependencies {
     implementation("net.kyori:adventure-platform-fabric:${project.property("adventure_version")}")
     implementation("net.fabricmc.fabric-api:fabric-api:${project.property("fabric_version")}")
     compileOnly("maven.modrinth:discord-mc-chat:${project.property("dmcc_version")}")
-    localRuntime("maven.modrinth:discord-mc-chat:${project.property("dmcc_version")}")
+    // localRuntime("maven.modrinth:discord-mc-chat:${project.property("dmcc_version")}")
 
     include(implementation("org.yaml:snakeyaml:2.3")!!)
 }

@@ -7,6 +7,7 @@ import lol.echolotl.nine.util.MiniMessageUtil
 import net.fabricmc.loader.api.FabricLoader
 import net.minecraft.commands.CommandSourceStack
 import net.minecraft.commands.Commands
+import net.minecraft.server.permissions.PermissionCheck
 import net.minecraft.server.permissions.Permissions
 
 class NineCommand {
@@ -23,7 +24,7 @@ class NineCommand {
                 .executes { nine(it) }
                 .then(
                     Commands.literal("motd")
-                        .requires { source -> source.permissions().hasPermission(Permissions.COMMANDS_OWNER) }
+                        .requires(Commands.hasPermission(PermissionCheck.Require(Permissions.COMMANDS_OWNER)))
                         .executes { reloadMOTD(it) }
                 )
         )

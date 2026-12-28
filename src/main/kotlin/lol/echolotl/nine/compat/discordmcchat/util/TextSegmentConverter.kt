@@ -4,11 +4,11 @@ import com.xujiayao.discord_mc_chat.network.message.TextSegment
 import lol.echolotl.nine.util.MiniMessageUtil
 import net.minecraft.network.chat.*
 import java.net.URI
-import java.util.Optional
+import java.util.*
 import kotlin.reflect.KClass
 
 object TextSegmentConverter {
-    // This has to be initialized as a safety measure so we don't try and access a non-existant class
+    // This has to be initialized as a safety measure so we don't try and access a non-existent class
     private lateinit var textSegmentClass: KClass<TextSegment>
     private const val NOT_REGISTERED_ERROR_MESSAGE =
         "TextSegmentConverter is not registered. Call `TextSegmentConverter.register()` before using it."
@@ -84,7 +84,7 @@ object TextSegmentConverter {
 
                 return segment
             }
-            component.visit<Component>({ style, text ->
+            component.visitUnbounded<Component>({ style, text ->
                 if (text.isNotEmpty()) {
                     segments.add(toSegment(style, text))
                 }

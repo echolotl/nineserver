@@ -11,9 +11,10 @@ class MutableServerStatus(status: ServerStatus) {
     private var version: Optional<Version> = status.version
     var favicon: Optional<Favicon> = status.favicon
     private var enforcesSecureChat: Boolean = status.enforcesSecureChat
+    private var contact: Optional<String> = status.contact
 
     fun toServerStatus(): ServerStatus {
-        return ServerStatus(description, players, version, favicon, enforcesSecureChat)
+        return ServerStatus(description, players, version, favicon, enforcesSecureChat, contact)
     }
 }
 
